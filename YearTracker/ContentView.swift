@@ -12,8 +12,8 @@ struct ContentView: View {
     private let currentDate = Date()
     private let calendar = Calendar.current
     
-    // Grid configuration - calculate optimal columns/rows for 365 days
-    private let columns = 20  // 20 columns × 19 rows = 380 slots (fits 365-366 days)
+    // Grid configuration - 20 columns for 365 days
+    private let columns = 20
     
     // Computed properties
     private var dayOfYear: Int {
@@ -42,16 +42,17 @@ struct ContentView: View {
         GeometryReader { geometry in
             let screenWidth = geometry.size.width
             let screenHeight = geometry.size.height
-            let horizontalPadding: CGFloat = 20
+            let horizontalPadding: CGFloat = 24
             
             // Calculate available space
-            let headerHeight: CGFloat = 100
-            let statsHeight: CGFloat = 120
+            let headerHeight: CGFloat = 120
+            let statsHeight: CGFloat = 140
+            let verticalPadding: CGFloat = 60
             let availableWidth = screenWidth - (horizontalPadding * 2)
-            let availableHeight = screenHeight - headerHeight - statsHeight - 40
+            let availableHeight = screenHeight - headerHeight - statsHeight - verticalPadding
             
-            // Calculate dot size to fill space
-            let spacing: CGFloat = 2
+            // Calculate dot size to fill space with generous spacing
+            let spacing: CGFloat = 3
             let totalHSpacing = spacing * CGFloat(columns - 1)
             let totalVSpacing = spacing * CGFloat(rows - 1)
             
@@ -60,30 +61,30 @@ struct ContentView: View {
             let dotSize = min(dotSizeFromWidth, dotSizeFromHeight)
             
             ZStack {
-                // Background
-                Color(hex: "0A0A0A")
+                // Pure black background
+                Color.black
                     .ignoresSafeArea()
                 
                 VStack(spacing: 0) {
-                    // Header
-                    VStack(spacing: 6) {
-                        Text("DAY OF THE YEAR")
-                            .font(.system(size: 9, weight: .medium, design: .monospaced))
-                            .tracking(2)
-                            .foregroundColor(Color(hex: "505050"))
-                        
+                    Spacer()
+                        .frame(height: 24)
+                    
+                    // Header - Minimalist
+                    VStack(spacing: 12) {
                         Text("YEAR TRACKER")
-                            .font(.system(size: 14, weight: .bold, design: .monospaced))
-                            .tracking(4)
-                            .foregroundColor(Color(hex: "FFFFFF"))
+                            .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                            .tracking(6)
+                            .foregroundColor(.white.opacity(0.9))
                         
                         Text("\(currentYear)")
-                            .font(.system(size: 28, weight: .ultraLight, design: .default))
-                            .foregroundColor(Color(hex: "404040"))
+                            .font(.system(size: 42, weight: .ultraLight, design: .default))
+                            .foregroundColor(.white.opacity(0.25))
                     }
-                    .frame(height: headerHeight)
+                    .frame(height: headerHeight - 24)
                     
-                    // The 365-day grid
+                    Spacer()
+                    
+                    // The 365-day grid - centered
                     VStack(spacing: spacing) {
                         ForEach(0..<rows, id: \.self) { row in
                             HStack(spacing: spacing) {
@@ -100,13 +101,14 @@ struct ContentView: View {
                                             .overlay(
                                                 Circle()
                                                     .stroke(
-                                                        isToday ? Color(hex: "FF6B6B") : Color.clear,
+                                                        isToday ? Color.white.opacity(0.8) : Color.clear,
                                                         lineWidth: 1.5
                                                     )
+                                                    .scaleEffect(1.4)
                                             )
                                             .shadow(
-                                                color: isToday ? Color(hex: "FF6B6B").opacity(0.6) : Color.clear,
-                                                radius: isToday ? 5 : 0
+                                                color: isToday ? Color.white.opacity(0.4) : Color.clear,
+                                                radius: isToday ? 8 : 0
                                             )
                                     } else {
                                         Circle()
@@ -117,97 +119,77 @@ struct ContentView: View {
                             }
                         }
                     }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .padding(.horizontal, horizontalPadding)
                     
                     Spacer()
                     
-                    // Progress stats
-                    VStack(spacing: 16) {
-                        // Progress bar
+                    // Progress section - clean and minimal
+                    VStack(spacing: 24) {
+                        // Progress bar - thin and elegant
                         GeometryReader { geo in
                             ZStack(alignment: .leading) {
-                                RoundedRectangle(cornerRadius: 2)
-                                    .fill(Color(hex: "1A1A1A"))
-                                    .frame(height: 5)
+                                // Track
+                                RoundedRectangle(cornerRadius: 1)
+                                    .fill(Color.white.opacity(0.1))
+                                    .frame(height: 2)
                                 
-                                RoundedRectangle(cornerRadius: 2)
-                                    .fill(
-                                        LinearGradient(
-                                            colors: [Color(hex: "FF6B6B"), Color(hex: "FF8E53")],
-                                            startPoint: .leading,
-                                            endPoint: .trailing
-                                        )
-                                    )
-                                    .frame(width: max(geo.size.width * yearProgress, 5), height: 5)
+                                // Fill
+                                RoundedRectangle(cornerRadius: 1)
+                                    .fill(Color.white.opacity(0.9))
+                                    .frame(width: max(geo.size.width * yearProgress, 2), height: 2)
                             }
                         }
-                        .frame(height: 5)
-                        .padding(.horizontal, 24)
+                        .frame(height: 2)
+                        .padding(.horizontal, 32)
                         
-                        // Stats
+                        // Stats - minimal typography
                         HStack(spacing: 0) {
-                            statItem(value: "\(dayOfYear)", label: "DAYS PASSED")
-                            statItem(value: String(format: "%.1f%%", yearProgress * 100), label: "COMPLETE")
-                            statItem(value: "\(totalDaysInYear - dayOfYear)", label: "DAYS LEFT")
+                            statItem(value: "\(dayOfYear)", label: "PASSED")
+                            
+                            // Subtle divider
+                            Rectangle()
+                                .fill(Color.white.opacity(0.1))
+                                .frame(width: 1, height: 40)
+                            
+                            statItem(value: String(format: "%.1f", yearProgress * 100) + "%", label: "COMPLETE")
+                            
+                            // Subtle divider
+                            Rectangle()
+                                .fill(Color.white.opacity(0.1))
+                                .frame(width: 1, height: 40)
+                            
+                            statItem(value: "\(totalDaysInYear - dayOfYear)", label: "LEFT")
                         }
-                        .padding(.horizontal, 16)
+                        .padding(.horizontal, 24)
                     }
                     .frame(height: statsHeight)
-                    .padding(.bottom, 20)
+                    .padding(.bottom, 32)
                 }
             }
         }
     }
     
     private func statItem(value: String, label: String) -> some View {
-        VStack(spacing: 4) {
+        VStack(spacing: 6) {
             Text(value)
-                .font(.system(size: 24, weight: .light, design: .monospaced))
-                .foregroundColor(Color(hex: "FFFFFF"))
+                .font(.system(size: 26, weight: .light, design: .monospaced))
+                .foregroundColor(.white.opacity(0.95))
             Text(label)
-                .font(.system(size: 8, weight: .medium, design: .monospaced))
-                .tracking(1)
-                .foregroundColor(Color(hex: "404040"))
+                .font(.system(size: 9, weight: .medium, design: .monospaced))
+                .tracking(2)
+                .foregroundColor(.white.opacity(0.35))
         }
         .frame(maxWidth: .infinity)
     }
     
     private func dotColor(isPast: Bool, isToday: Bool) -> Color {
         if isToday {
-            return Color(hex: "FF6B6B")
+            return .white
         } else if isPast {
-            return Color(hex: "E8E8E8")
+            return .white.opacity(0.9)
         } else {
-            return Color(hex: "2A2A2A")
+            return .white.opacity(0.12)
         }
-    }
-}
-
-// MARK: - Color Extension
-extension Color {
-    init(hex: String) {
-        let hex = hex.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
-        var int: UInt64 = 0
-        Scanner(string: hex).scanHexInt64(&int)
-        let a, r, g, b: UInt64
-        switch hex.count {
-        case 3:
-            (a, r, g, b) = (255, (int >> 8) * 17, (int >> 4 & 0xF) * 17, (int & 0xF) * 17)
-        case 6:
-            (a, r, g, b) = (255, int >> 16, int >> 8 & 0xFF, int & 0xFF)
-        case 8:
-            (a, r, g, b) = (int >> 24, int >> 16 & 0xFF, int >> 8 & 0xFF, int & 0xFF)
-        default:
-            (a, r, g, b) = (1, 1, 1, 0)
-        }
-        self.init(
-            .sRGB,
-            red: Double(r) / 255,
-            green: Double(g) / 255,
-            blue: Double(b) / 255,
-            opacity: Double(a) / 255
-        )
     }
 }
 
