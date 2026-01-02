@@ -6,14 +6,75 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		B85925742F0661D3005EB625 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B85925732F0661D3005EB625 /* WidgetKit.framework */; };
+		B85925762F0661D3005EB625 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B85925752F0661D3005EB625 /* SwiftUI.framework */; };
+		B85925832F0661D5005EB625 /* YearTrackerWidgetsExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = B85925712F0661D3005EB625 /* YearTrackerWidgetsExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		B85925812F0661D5005EB625 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B85925292F064C24005EB625 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B85925702F0661D3005EB625;
+			remoteInfo = YearTrackerWidgetsExtension;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		B85925882F0661D5005EB625 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				B85925832F0661D5005EB625 /* YearTrackerWidgetsExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
 		B85925312F064C24005EB625 /* YearTracker.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = YearTracker.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B85925712F0661D3005EB625 /* YearTrackerWidgetsExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = YearTrackerWidgetsExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		B85925732F0661D3005EB625 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
+		B85925752F0661D3005EB625 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		B85925842F0661D5005EB625 /* Exceptions for "YearTrackerWidgets" folder in "YearTrackerWidgetsExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = B85925702F0661D3005EB625 /* YearTrackerWidgetsExtension */;
+		};
+		B85925BE2F083BF9005EB625 /* Exceptions for "YearTracker" folder in "YearTracker" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = B85925302F064C24005EB625 /* YearTracker */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		B85925332F064C24005EB625 /* YearTracker */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				B85925BE2F083BF9005EB625 /* Exceptions for "YearTracker" folder in "YearTracker" target */,
+			);
 			path = YearTracker;
+			sourceTree = "<group>";
+		};
+		B85925772F0661D3005EB625 /* YearTrackerWidgets */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				B85925842F0661D5005EB625 /* Exceptions for "YearTrackerWidgets" folder in "YearTrackerWidgetsExtension" target */,
+			);
+			path = YearTrackerWidgets;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -26,6 +87,15 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		B859256E2F0661D3005EB625 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B85925762F0661D3005EB625 /* SwiftUI.framework in Frameworks */,
+				B85925742F0661D3005EB625 /* WidgetKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -33,6 +103,8 @@
 			isa = PBXGroup;
 			children = (
 				B85925332F064C24005EB625 /* YearTracker */,
+				B85925772F0661D3005EB625 /* YearTrackerWidgets */,
+				B85925722F0661D3005EB625 /* Frameworks */,
 				B85925322F064C24005EB625 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -41,8 +113,18 @@
 			isa = PBXGroup;
 			children = (
 				B85925312F064C24005EB625 /* YearTracker.app */,
+				B85925712F0661D3005EB625 /* YearTrackerWidgetsExtension.appex */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		B85925722F0661D3005EB625 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				B85925732F0661D3005EB625 /* WidgetKit.framework */,
+				B85925752F0661D3005EB625 /* SwiftUI.framework */,
+			);
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -55,10 +137,12 @@
 				B859252D2F064C24005EB625 /* Sources */,
 				B859252E2F064C24005EB625 /* Frameworks */,
 				B859252F2F064C24005EB625 /* Resources */,
+				B85925882F0661D5005EB625 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				B85925822F0661D5005EB625 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				B85925332F064C24005EB625 /* YearTracker */,
@@ -69,6 +153,28 @@
 			productName = YearTracker;
 			productReference = B85925312F064C24005EB625 /* YearTracker.app */;
 			productType = "com.apple.product-type.application";
+		};
+		B85925702F0661D3005EB625 /* YearTrackerWidgetsExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B85925852F0661D5005EB625 /* Build configuration list for PBXNativeTarget "YearTrackerWidgetsExtension" */;
+			buildPhases = (
+				B859256D2F0661D3005EB625 /* Sources */,
+				B859256E2F0661D3005EB625 /* Frameworks */,
+				B859256F2F0661D3005EB625 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				B85925772F0661D3005EB625 /* YearTrackerWidgets */,
+			);
+			name = YearTrackerWidgetsExtension;
+			packageProductDependencies = (
+			);
+			productName = YearTrackerWidgetsExtension;
+			productReference = B85925712F0661D3005EB625 /* YearTrackerWidgetsExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -81,6 +187,9 @@
 				LastUpgradeCheck = 2620;
 				TargetAttributes = {
 					B85925302F064C24005EB625 = {
+						CreatedOnToolsVersion = 26.2;
+					};
+					B85925702F0661D3005EB625 = {
 						CreatedOnToolsVersion = 26.2;
 					};
 				};
@@ -100,12 +209,20 @@
 			projectRoot = "";
 			targets = (
 				B85925302F064C24005EB625 /* YearTracker */,
+				B85925702F0661D3005EB625 /* YearTrackerWidgetsExtension */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		B859252F2F064C24005EB625 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B859256F2F0661D3005EB625 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -122,7 +239,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		B859256D2F0661D3005EB625 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		B85925822F0661D5005EB625 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B85925702F0661D3005EB625 /* YearTrackerWidgetsExtension */;
+			targetProxy = B85925812F0661D5005EB625 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		B859253C2F064C26005EB625 /* Debug */ = {
@@ -254,6 +386,7 @@
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = YearTracker/Info.plist;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
@@ -298,6 +431,7 @@
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = YearTracker/Info.plist;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
@@ -329,6 +463,71 @@
 			};
 			name = Release;
 		};
+		B85925862F0661D5005EB625 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = AN4C4GQUW2;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = YearTrackerWidgets/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = YearTrackerWidgets;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = sharathchenna.YearTracker.YearTrackerWidgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		B85925872F0661D5005EB625 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = AN4C4GQUW2;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = YearTrackerWidgets/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = YearTrackerWidgets;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = sharathchenna.YearTracker.YearTrackerWidgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -346,6 +545,15 @@
 			buildConfigurations = (
 				B859253F2F064C26005EB625 /* Debug */,
 				B85925402F064C26005EB625 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B85925852F0661D5005EB625 /* Build configuration list for PBXNativeTarget "YearTrackerWidgetsExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B85925862F0661D5005EB625 /* Debug */,
+				B85925872F0661D5005EB625 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
