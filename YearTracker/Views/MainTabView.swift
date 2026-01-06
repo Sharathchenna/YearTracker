@@ -25,8 +25,10 @@ struct MainTabView: View {
                     case 1:
                         StatsView()
                     case 2:
-                        GoalsView()
+                        GymView()
                     case 3:
+                        GoalsView()
+                    case 4:
                         SettingsView()
                     default:
                         YearGridView()
@@ -48,6 +50,7 @@ struct MinimalTabBar: View {
     private let tabs: [(icon: String, label: String)] = [
         ("circle.grid.3x3.fill", "YEAR"),
         ("chart.bar.fill", "STATS"),
+        ("dumbbell.fill", "GYM"),
         ("target", "GOALS"),
         ("gearshape", "SETTINGS")
     ]
