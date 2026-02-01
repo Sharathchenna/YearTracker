@@ -27,7 +27,7 @@ class WorkoutStore: ObservableObject {
     // MARK: - Persistence
     
     private func loadWorkouts() {
-        if let data = UserDefaults.standard.data(forKey: workoutsKey) {
+        if let data = SharedDefaults.suite.data(forKey: workoutsKey) {
             if let decoded = try? JSONDecoder().decode([Workout].self, from: data) {
                 workouts = decoded
             }
@@ -36,17 +36,17 @@ class WorkoutStore: ObservableObject {
     
     private func saveWorkouts() {
         if let encoded = try? JSONEncoder().encode(workouts) {
-            UserDefaults.standard.set(encoded, forKey: workoutsKey)
+            SharedDefaults.suite.set(encoded, forKey: workoutsKey)
         }
     }
     
     private func loadWeeklyTarget() {
-        let saved = UserDefaults.standard.integer(forKey: weeklyTargetKey)
+        let saved = SharedDefaults.suite.integer(forKey: weeklyTargetKey)
         weeklyTarget = saved > 0 ? saved : 4
     }
     
     private func saveWeeklyTarget() {
-        UserDefaults.standard.set(weeklyTarget, forKey: weeklyTargetKey)
+        SharedDefaults.suite.set(weeklyTarget, forKey: weeklyTargetKey)
     }
     
     // MARK: - CRUD Operations

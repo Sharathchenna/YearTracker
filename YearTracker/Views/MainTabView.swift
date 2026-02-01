@@ -6,9 +6,12 @@
 //
 
 import SwiftUI
+import Combine
 
 struct MainTabView: View {
     @State private var selectedTab = 0
+    @StateObject private var locationManager = LocationManager.shared
+    @State private var showGymWarning = false
     
     var body: some View {
         ZStack {
@@ -39,6 +42,29 @@ struct MainTabView: View {
                 // Custom minimal tab bar
                 MinimalTabBar(selectedTab: $selectedTab)
             }
+            
+            // Gym Warning Overlay
+            if showGymWarning {
+                GymWarningOverlay {
+                    locationManager.dismissWarningTemporarily()
+                    showGymWarning = false
+                }
+                .transition(.opacity)
+                .zIndex(100)
+            }
+        }
+        .onAppear {
+            locationManager.startTracking()
+            updateWarningState()
+        }
+        .onReceive(locationManager.objectWillChange) { _ in
+            updateWarningState()
+        }
+    }
+    
+    private func updateWarningState() {
+        withAnimation(.easeInOut(duration: 0.3)) {
+            showGymWarning = locationManager.shouldShowWarning
         }
     }
 }

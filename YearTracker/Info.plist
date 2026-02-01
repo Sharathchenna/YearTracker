@@ -2,7 +2,7 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>NSFaceIDUsageDescription</key>
-	<string>YearTracker uses Face ID to protect your personal goals and data.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>YearTracker uses your location to detect when you're at the gym and show a motivational reminder to focus on your workout.</string>
 </dict>
 </plist>

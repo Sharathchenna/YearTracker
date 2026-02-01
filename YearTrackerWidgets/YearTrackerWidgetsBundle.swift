@@ -18,6 +18,7 @@ struct YearTrackerWidgetsBundle: WidgetBundle {
         QuarterProgressWidget()
         CountdownWidget()
         StatsWidget()
+        GymContributionsWidget()
         
         // Lock Screen Widgets (Group 1)
         LockScreenDaysLeftWidget()

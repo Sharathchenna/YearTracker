@@ -28,6 +28,25 @@ struct YearTrackerEntry: TimelineEntry {
     let weekendsLeft: Int
     let hoursLeftInYear: Int
     let currentYear: Int
+    let gymContributionDays: [GymContributionDay]
+    let gymWorkoutsLast28Days: Int
+    let gymCurrentStreak: Int
+    let gymLongestStreak: Int
+}
+
+struct GymContributionDay: Identifiable {
+    let id = UUID()
+    let date: Date
+    let workoutCount: Int
+    let didWorkout: Bool
+}
+
+struct GymWorkout: Identifiable, Codable {
+    var id: UUID
+    var date: Date
+    var duration: TimeInterval
+    var notes: String
+    var type: String
 }
 
 // MARK: - Timeline Provider
@@ -115,6 +134,13 @@ struct Provider: TimelineProvider {
         
         // Hours left in year
         let hoursLeft = (totalDays - dayOfYear) * 24
+
+        // Gym contributions (last 28 days)
+        let workouts = loadWorkouts()
+        let gymContributionDays = buildGymContributionDays(using: workouts, referenceDate: date)
+        let gymWorkoutsLast28Days = gymContributionDays.reduce(0) { $0 + $1.workoutCount }
+        let gymCurrentStreak = calculateCurrentStreak(using: workouts, referenceDate: date)
+        let gymLongestStreak = calculateLongestStreak(in: workouts, referenceDate: date)
         
         return YearTrackerEntry(
             date: date,
@@ -134,8 +160,79 @@ struct Provider: TimelineProvider {
             weekdaysLeft: weekdaysLeft,
             weekendsLeft: weekendsLeft / 2, // Convert to weekend count
             hoursLeftInYear: hoursLeft,
-            currentYear: year
+            currentYear: year,
+            gymContributionDays: gymContributionDays,
+            gymWorkoutsLast28Days: gymWorkoutsLast28Days,
+            gymCurrentStreak: gymCurrentStreak,
+            gymLongestStreak: gymLongestStreak
         )
+    }
+
+    private func loadWorkouts() -> [GymWorkout] {
+        let key = "yeartracker_workouts"
+        guard let data = SharedDefaults.suite.data(forKey: key) else { return [] }
+        return (try? JSONDecoder().decode([GymWorkout].self, from: data)) ?? []
+    }
+
+    private func buildGymContributionDays(using workouts: [GymWorkout], referenceDate: Date) -> [GymContributionDay] {
+        let calendar = Calendar.current
+        let startOfToday = calendar.startOfDay(for: referenceDate)
+        let recentDates = (0..<28).compactMap { offset -> Date? in
+            calendar.date(byAdding: .day, value: -27 + offset, to: startOfToday)
+        }
+        let workoutCounts = workouts.reduce(into: [Date: Int]()) { result, workout in
+            let day = calendar.startOfDay(for: workout.date)
+            result[day, default: 0] += 1
+        }
+
+        return recentDates.map { date in
+            let count = workoutCounts[date] ?? 0
+            return GymContributionDay(date: date, workoutCount: count, didWorkout: count > 0)
+        }
+    }
+
+    private func calculateCurrentStreak(using workouts: [GymWorkout], referenceDate: Date) -> Int {
+        let calendar = Calendar.current
+        let workoutDays = Set(workouts.map { calendar.startOfDay(for: $0.date) })
+        var streak = 0
+        var checkDate = calendar.startOfDay(for: referenceDate)
+
+        if !workoutDays.contains(checkDate) {
+            checkDate = calendar.date(byAdding: .day, value: -1, to: checkDate) ?? checkDate
+        }
+
+        while workoutDays.contains(checkDate) {
+            streak += 1
+            checkDate = calendar.date(byAdding: .day, value: -1, to: checkDate) ?? checkDate
+        }
+
+        return streak
+    }
+
+    private func calculateLongestStreak(in workouts: [GymWorkout], referenceDate: Date) -> Int {
+        let calendar = Calendar.current
+        let startOfToday = calendar.startOfDay(for: referenceDate)
+        let startDate = calendar.date(byAdding: .day, value: -27, to: startOfToday) ?? startOfToday
+        let workoutDays = workouts
+            .map { calendar.startOfDay(for: $0.date) }
+            .filter { $0 >= startDate && $0 <= startOfToday }
+        let uniqueSorted = Array(Set(workoutDays)).sorted()
+
+        guard !uniqueSorted.isEmpty else { return 0 }
+        var longest = 1
+        var current = 1
+
+        for index in 1..<uniqueSorted.count {
+            let daysDiff = calendar.dateComponents([.day], from: uniqueSorted[index - 1], to: uniqueSorted[index]).day ?? 0
+            if daysDiff == 1 {
+                current += 1
+                longest = max(longest, current)
+            } else {
+                current = 1
+            }
+        }
+
+        return longest
     }
 }
 
@@ -377,6 +474,141 @@ struct YearTrackerWidgetsEntryView: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+// MARK: - Gym Contributions Widget View
+struct GymContributionsWidgetView: View {
+    var entry: Provider.Entry
+    @Environment(\.widgetFamily) var family
+
+    var body: some View {
+        switch family {
+        case .systemMedium:
+            mediumView
+        default:
+            smallView
+        }
+    }
+
+    private var smallView: some View {
+        VStack(spacing: 12) {
+            Text("GYM STREAKS")
+                .font(.system(size: 9, weight: .semibold, design: .monospaced))
+                .tracking(2)
+                .foregroundColor(.secondary)
+
+            GymContributionGrid(days: entry.gymContributionDays)
+                .frame(height: 72)
+
+            HStack(spacing: 8) {
+                GymStatPill(value: "\(entry.gymWorkoutsLast28Days)", label: "WORKOUTS")
+                GymStatPill(value: "\(entry.gymCurrentStreak)", label: "STREAK")
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private var mediumView: some View {
+        HStack(spacing: 16) {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("GYM CONTRIBUTIONS")
+                    .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                    .tracking(2)
+                    .foregroundColor(.secondary)
+
+                GymContributionGrid(days: entry.gymContributionDays)
+                    .frame(height: 84)
+
+                HStack(spacing: 12) {
+                    GymStatPill(value: "\(entry.gymWorkoutsLast28Days)", label: "LAST 28D")
+                    GymStatPill(value: "\(entry.gymCurrentStreak)", label: "CURRENT")
+                    GymStatPill(value: "\(entry.gymLongestStreak)", label: "LONGEST")
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            VStack(spacing: 8) {
+                Text("TODAY")
+                    .font(.system(size: 9, weight: .semibold, design: .monospaced))
+                    .tracking(2)
+                    .foregroundColor(.secondary)
+
+                Circle()
+                    .fill(entry.gymContributionDays.last?.didWorkout == true ? Color.primary : Color.primary.opacity(0.2))
+                    .frame(width: 52, height: 52)
+                    .overlay(
+                        Circle()
+                            .stroke(Color.primary.opacity(0.4), lineWidth: 1)
+                    )
+
+                Text(entry.gymContributionDays.last?.didWorkout == true ? "DONE" : "REST")
+                    .font(.system(size: 10, weight: .medium, design: .monospaced))
+                    .foregroundColor(.secondary)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 14)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+struct GymContributionGrid: View {
+    let days: [GymContributionDay]
+
+    private let columns = 4
+    private let rows = 7
+
+    var body: some View {
+        GeometryReader { geo in
+            let spacing: CGFloat = 3
+            let availableWidth = geo.size.width - (spacing * CGFloat(columns - 1))
+            let availableHeight = geo.size.height - (spacing * CGFloat(rows - 1))
+            let cellSize = min(availableWidth / CGFloat(columns), availableHeight / CGFloat(rows))
+
+            VStack(spacing: spacing) {
+                ForEach(0..<rows, id: \.self) { row in
+                    HStack(spacing: spacing) {
+                        ForEach(0..<columns, id: \.self) { column in
+                            let index = column * rows + row
+                            if index < days.count {
+                                RoundedRectangle(cornerRadius: 2)
+                                    .fill(days[index].didWorkout ? Color.primary.opacity(0.85) : Color.primary.opacity(0.12))
+                                    .frame(width: cellSize, height: cellSize)
+                            } else {
+                                RoundedRectangle(cornerRadius: 2)
+                                    .fill(Color.clear)
+                                    .frame(width: cellSize, height: cellSize)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+struct GymStatPill: View {
+    let value: String
+    let label: String
+
+    var body: some View {
+        VStack(spacing: 2) {
+            Text(value)
+                .font(.system(size: 12, weight: .semibold, design: .monospaced))
+                .foregroundColor(.primary)
+            Text(label)
+                .font(.system(size: 7, weight: .medium, design: .monospaced))
+                .foregroundColor(.secondary)
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 6)
+        .background(
+            RoundedRectangle(cornerRadius: 10)
+                .fill(Color.primary.opacity(0.08))
+        )
     }
 }
 
@@ -1169,6 +1401,29 @@ struct StatsWidget: Widget {
     }
 }
 
+struct GymContributionsWidget: Widget {
+    let kind: String = "GymContributionsWidget"
+
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: kind, provider: Provider()) { entry in
+            if #available(iOS 17.0, *) {
+                GymContributionsWidgetView(entry: entry)
+                    .containerBackground(.fill.tertiary, for: .widget)
+            } else {
+                GymContributionsWidgetView(entry: entry)
+                    .padding()
+                    .background()
+            }
+        }
+        .configurationDisplayName("Gym Contributions")
+        .description("Visualize your gym consistency over the last 4 weeks.")
+        .supportedFamilies([
+            .systemSmall,
+            .systemMedium
+        ])
+    }
+}
+
 // MARK: - =====================================================
 // MARK: - DEDICATED LOCK SCREEN WIDGETS
 // MARK: - =====================================================
@@ -1732,7 +1987,11 @@ struct LockScreenQuarterBlocksWidget: Widget {
         weekdaysLeft: 261,
         weekendsLeft: 52,
         hoursLeftInYear: 8712,
-        currentYear: 2026
+        currentYear: 2026,
+        gymContributionDays: GymContributionPreview.days,
+        gymWorkoutsLast28Days: 12,
+        gymCurrentStreak: 3,
+        gymLongestStreak: 5
     )
 }
 
@@ -1757,7 +2016,11 @@ struct LockScreenQuarterBlocksWidget: Widget {
         weekdaysLeft: 261,
         weekendsLeft: 52,
         hoursLeftInYear: 8712,
-        currentYear: 2026
+        currentYear: 2026,
+        gymContributionDays: GymContributionPreview.days,
+        gymWorkoutsLast28Days: 12,
+        gymCurrentStreak: 3,
+        gymLongestStreak: 5
     )
 }
 
@@ -1782,7 +2045,11 @@ struct LockScreenQuarterBlocksWidget: Widget {
         weekdaysLeft: 261,
         weekendsLeft: 52,
         hoursLeftInYear: 8712,
-        currentYear: 2026
+        currentYear: 2026,
+        gymContributionDays: GymContributionPreview.days,
+        gymWorkoutsLast28Days: 12,
+        gymCurrentStreak: 3,
+        gymLongestStreak: 5
     )
 }
 
@@ -1807,7 +2074,11 @@ struct LockScreenQuarterBlocksWidget: Widget {
         weekdaysLeft: 261,
         weekendsLeft: 52,
         hoursLeftInYear: 8712,
-        currentYear: 2026
+        currentYear: 2026,
+        gymContributionDays: GymContributionPreview.days,
+        gymWorkoutsLast28Days: 12,
+        gymCurrentStreak: 3,
+        gymLongestStreak: 5
     )
 }
 
@@ -1832,6 +2103,80 @@ struct LockScreenQuarterBlocksWidget: Widget {
         weekdaysLeft: 261,
         weekendsLeft: 52,
         hoursLeftInYear: 8712,
-        currentYear: 2026
+        currentYear: 2026,
+        gymContributionDays: GymContributionPreview.days,
+        gymWorkoutsLast28Days: 12,
+        gymCurrentStreak: 3,
+        gymLongestStreak: 5
     )
+}
+
+#Preview(as: .systemSmall) {
+    GymContributionsWidget()
+} timeline: {
+    YearTrackerEntry(
+        date: .now,
+        dayOfYear: 2,
+        totalDaysInYear: 365,
+        dayOfWeek: 5,
+        weekOfYear: 1,
+        totalWeeksInYear: 52,
+        yearProgress: 0.005,
+        monthProgress: 0.065,
+        quarterProgress: 0.02,
+        currentMonth: "JANUARY",
+        currentMonthNumber: 1,
+        currentQuarter: 1,
+        daysInCurrentMonth: 31,
+        dayOfMonth: 2,
+        weekdaysLeft: 261,
+        weekendsLeft: 52,
+        hoursLeftInYear: 8712,
+        currentYear: 2026,
+        gymContributionDays: GymContributionPreview.days,
+        gymWorkoutsLast28Days: 12,
+        gymCurrentStreak: 3,
+        gymLongestStreak: 5
+    )
+}
+
+#Preview(as: .systemMedium) {
+    GymContributionsWidget()
+} timeline: {
+    YearTrackerEntry(
+        date: .now,
+        dayOfYear: 2,
+        totalDaysInYear: 365,
+        dayOfWeek: 5,
+        weekOfYear: 1,
+        totalWeeksInYear: 52,
+        yearProgress: 0.005,
+        monthProgress: 0.065,
+        quarterProgress: 0.02,
+        currentMonth: "JANUARY",
+        currentMonthNumber: 1,
+        currentQuarter: 1,
+        daysInCurrentMonth: 31,
+        dayOfMonth: 2,
+        weekdaysLeft: 261,
+        weekendsLeft: 52,
+        hoursLeftInYear: 8712,
+        currentYear: 2026,
+        gymContributionDays: GymContributionPreview.days,
+        gymWorkoutsLast28Days: 12,
+        gymCurrentStreak: 3,
+        gymLongestStreak: 5
+    )
+}
+
+struct GymContributionPreview {
+    static let days: [GymContributionDay] = {
+        let calendar = Calendar.current
+        let startOfToday = calendar.startOfDay(for: Date())
+        return (0..<28).compactMap { offset in
+            let date = calendar.date(byAdding: .day, value: -27 + offset, to: startOfToday) ?? startOfToday
+            let didWorkout = offset % 3 != 0
+            return GymContributionDay(date: date, workoutCount: didWorkout ? 1 : 0, didWorkout: didWorkout)
+        }
+    }()
 }
